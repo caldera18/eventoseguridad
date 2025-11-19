@@ -61,8 +61,9 @@ public class Controlador {
         
         //Mostrar informacion
         ventana.btnInfo.addActionListener(e-> {
-        ventana.mostrarPanel(panelMostrarInfo);
-            });
+            cargarTabla(listaEventos);
+            ventana.mostrarPanel(panelMostrarInfo);
+        });
         
         //analizar impactop
         ventana.btnAnalizar.addActionListener(e-> {
@@ -172,7 +173,101 @@ public class Controlador {
     }
     
     private void configurarAccionesListar(){
+        // Botón Filtrar
+        panelMostrarInfo.btnFiltrar.addActionListener(e -> {
+            filtrarEventos();
+        });
+
+        // Botón Mostrar Todo (resetea la tabla)
+        panelMostrarInfo.btnMostrarTodo.addActionListener(e -> {
+            panelMostrarInfo.txtBusqueda.setText("");
+            cargarTabla(listaEventos);
+        });
+    }
+
+    private void cargarTabla(ArrayList<Evento> listaParaMostrar) {
+        // 1. Limpiar filas actuales
+        panelMostrarInfo.modeloTabla.setRowCount(0);
+
         
+
+        // 2. Recorrer la lista y agregar filas
+        for (Evento ev : listaParaMostrar) {
+            String textoRiesgo = "Desconocido";
+            switch (ev.getNivelriesgo()) { //
+                case 1: 
+                    textoRiesgo = "Bajo"; 
+                    break;
+                case 2: 
+                    textoRiesgo = "Medio"; 
+                    break;
+                case 3: 
+                    textoRiesgo = "Alto"; 
+                    break;
+            }
+            Object[] fila = {
+                ev.getIdevento(),
+                ev.getAmenaza(),
+                textoRiesgo,
+                ev.getFechadeteccion(),
+                ev.getDescripcion()
+            };
+            panelMostrarInfo.modeloTabla.addRow(fila);
+        }
+    }
+
+    // Lógica de filtrado
+    private void filtrarEventos() {
+        String textoBusqueda = panelMostrarInfo.txtBusqueda.getText().trim().toLowerCase();
+        int opcionFiltro = panelMostrarInfo.cbTipoFiltro.getSelectedIndex();
+        // Indices del ComboBox: 0 = ID, 1 = Riesgo, 2 = Fecha
+
+        if (textoBusqueda.isEmpty()) {
+            JOptionPane.showMessageDialog(ventana, "Ingrese un valor para buscar.");
+            return;
+        }
+
+        ArrayList<Evento> listaFiltrada = new ArrayList<>();
+
+        for (Evento ev : listaEventos) {
+            boolean coincide = false;
+
+            switch (opcionFiltro) {
+                case 0: // ID Evento
+                    if (ev.getIdevento().toLowerCase().contains(textoBusqueda)) {
+                        coincide = true;
+                    }
+                    break;
+                case 1: // Nivel Riesgo
+                    // El usuario ingresa "1", "2" o "3"
+                    try {
+                        int riesgoBusqueda = Integer.parseInt(textoBusqueda);
+                        if (ev.getNivelriesgo() == riesgoBusqueda) {
+                            coincide = true;
+                        }
+                    } catch (NumberFormatException ex) {
+                        // Si no es número, ignoramos o podríamos avisar
+                    }
+                    break;
+                case 2: // Fecha
+                    if (ev.getFechadeteccion().equals(textoBusqueda)) { // Búsqueda exacta
+                        coincide = true;
+                    }
+                    break;
+            }
+
+            if (coincide) {
+                listaFiltrada.add(ev);
+            }
+        }
+
+        // Actualizar la tabla con los resultados
+        if (listaFiltrada.isEmpty()) {
+            JOptionPane.showMessageDialog(ventana, "No se encontraron resultados.");
+            cargarTabla(listaEventos); // Opcional: volver a mostrar todo o dejar tabla vacía
+        } else {
+            cargarTabla(listaFiltrada);
+        }
     }
     
     
