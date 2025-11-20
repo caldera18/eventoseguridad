@@ -352,6 +352,7 @@ public class Controlador {
     return false; // No existe
 }
     
+    //Agregar Bloqueo
     private class Bloqueo {
         String ip;
         String fecha;
@@ -364,6 +365,7 @@ public class Controlador {
         }
     }
 
+    //Valida si existe la ip
     private boolean existeIPBloqueada(String ipNueva) {
         for (Bloqueo b : listaBloqueos) {
             if (b.ip.equals(ipNueva)) {
@@ -373,6 +375,7 @@ public class Controlador {
         return false; // No encontró nada
     }
 
+    // valida el formato de la ip tiene que ser 0.0.0.0 desde el 0 hasta el 255 en cada octeto
     private boolean esIpValida(String ip) {
         // Esta expresión regular verifica 4 bloques de números separados por puntos
         // y asegura que cada número esté entre 0 y 255.
