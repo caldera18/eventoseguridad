@@ -140,7 +140,14 @@ public class Controlador {
             return;
         }
 
-        // 4. Si todo OK, creamos el objeto Evento
+         // 4. Validar id (misma lógica que usabas en consola)
+        if (existeId(id)) {
+            JOptionPane.showMessageDialog(ventana, "El ID '" + id + "' ya existe. Por favor use otro.", 
+                                        "Error de ID duplicado", JOptionPane.ERROR_MESSAGE);
+            return; // Detenemos el guardado aquí
+        }
+
+        // 5. Si todo OK, creamos el objeto Evento
         Evento ev = new Evento(id, amenaza, nivel, fecha, descripcion);
         listaEventos.add(ev);
 
@@ -270,7 +277,16 @@ public class Controlador {
         }
     }
     
-    
+    //Validar id
+    private boolean existeId(String idNuevo) {
+    for (Evento ev : listaEventos) {
+        // Comparamos los IDs (ignora mayúsculas/minúsculas si quieres)
+        if (ev.getIdevento().equalsIgnoreCase(idNuevo)) {
+            return true; // Ya existe
+        }
+    }
+    return false; // No existe
+}
     
     
     
