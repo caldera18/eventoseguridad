@@ -58,7 +58,7 @@ public class PanelRegistrarEvento extends JPanel {
         add(cbRiesgo);
 
         // Fecha
-        JLabel lblFecha = ui.label("Fecha:");
+        JLabel lblFecha = ui.label("Fecha (dd/MM/aaaa):");
         lblFecha.setBounds(40, 230, 150, 30);
         add(lblFecha);
 
