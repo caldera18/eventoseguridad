@@ -11,6 +11,7 @@ public class Controlador {
     // MODELO: colecciones en memoria
     private ArrayList<Evento> listaEventos;
     private ArrayList<Intrusion> listaIntrusiones;
+    private ArrayList<Bloqueo> listaBloqueos;
 
     // VISTA: ventana y paneles
     private Ventanaprincipal ventana;
@@ -29,6 +30,7 @@ public class Controlador {
         // Inicializar listas de memoria
         listaEventos = new ArrayList<>();
         listaIntrusiones = new ArrayList<>();
+        listaBloqueos = new ArrayList<>();
 
         // Crear paneles
         panelSelectorRegistro = new PanelSelectorRegistro();
@@ -45,6 +47,7 @@ public class Controlador {
         configurarAccionesRegistroEvento();
         configurarAccionesIntrusion();
         configurarAccionesListar();
+        configurarAccionesBloqueo();
         // Luego añadimos análisis y bloqueo
     }
     
@@ -192,6 +195,67 @@ public class Controlador {
         });
     }
 
+    private void configurarAccionesBloqueo() {
+        
+        // 1. ACCIÓN BLOQUEAR
+        panelBloquearIP.btnBloquear.addActionListener(e -> {
+            String ip = panelBloquearIP.txtIP.getText().trim();
+            String motivo = panelBloquearIP.txtMotivo.getText().trim();
+            
+            // A. Validar campos vacíos
+            if (ip.isEmpty() || motivo.isEmpty()) {
+                JOptionPane.showMessageDialog(ventana, "Debe ingresar IP y Motivo.", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            // B. [NUEVO] Validar Formato de IP (x.x.x.x)
+            if (!esIpValida(ip)) {
+                JOptionPane.showMessageDialog(ventana, 
+                    "El formato de la IP es incorrecto.\nDebe ser tipo: 192.168.1.5 (Números del 0 al 255)", 
+                    "Error de Formato", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            
+            // C. [NUEVO] Validar si ya existe (Duplicados)
+            if (existeIPBloqueada(ip)) {
+                JOptionPane.showMessageDialog(ventana, "Esta IP ya se encuentra bloqueada.", "Duplicado", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            
+            // D. Guardar y Mostrar (Si pasa todas las validaciones)
+            String fecha = java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            
+            // Guardar en memoria
+            Bloqueo nuevoBloqueo = new Bloqueo(ip, fecha, motivo);
+            listaBloqueos.add(nuevoBloqueo);
+            
+            // Agregar a la tabla visualmente
+            Object[] fila = {ip, fecha, motivo};
+            panelBloquearIP.modeloBloqueos.addRow(fila);
+            
+            JOptionPane.showMessageDialog(ventana, "IP Bloqueada exitosamente.");
+            
+            // Limpiar campos
+            panelBloquearIP.txtIP.setText("");
+            panelBloquearIP.txtMotivo.setText("");
+        });
+
+        // 2. ACCIÓN LIBERAR (Igual que antes)
+        panelBloquearIP.btnLiberar.addActionListener(e -> {
+            int filaSeleccionada = panelBloquearIP.tablaBloqueos.getSelectedRow();
+            if (filaSeleccionada == -1) {
+                JOptionPane.showMessageDialog(ventana, "Seleccione una IP de la tabla para liberar.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            int confirm = JOptionPane.showConfirmDialog(ventana, "¿Seguro que desea liberar esta IP?", "Confirmar", JOptionPane.YES_NO_OPTION);
+            if (confirm == JOptionPane.YES_OPTION) {
+                listaBloqueos.remove(filaSeleccionada);
+                panelBloquearIP.modeloBloqueos.removeRow(filaSeleccionada);
+                JOptionPane.showMessageDialog(ventana, "IP Liberada.");
+            }
+        });
+    }
+
     private void cargarTabla(ArrayList<Evento> listaParaMostrar) {
         // 1. Limpiar filas actuales
         panelMostrarInfo.modeloTabla.setRowCount(0);
@@ -288,6 +352,34 @@ public class Controlador {
     return false; // No existe
 }
     
-    
+    private class Bloqueo {
+        String ip;
+        String fecha;
+        String motivo;
+
+        public Bloqueo(String ip, String fecha, String motivo) {
+            this.ip = ip;
+            this.fecha = fecha;
+            this.motivo = motivo;
+        }
+    }
+
+    private boolean existeIPBloqueada(String ipNueva) {
+        for (Bloqueo b : listaBloqueos) {
+            if (b.ip.equals(ipNueva)) {
+                return true; // Encontró una igual
+            }
+        }
+        return false; // No encontró nada
+    }
+
+    private boolean esIpValida(String ip) {
+        // Esta expresión regular verifica 4 bloques de números separados por puntos
+        // y asegura que cada número esté entre 0 y 255.
+        String PATRON_IP = 
+            "^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$";
+            
+        return ip.matches(PATRON_IP);
+    }
     
 }
